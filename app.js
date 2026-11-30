@@ -3,7 +3,36 @@ const STORE = "days";
 const ALLOWED_IMPORT_ORIGIN = "https://groupe-installux.kelio.io";
 const $ = id => document.getElementById(id);
 let db;
-if("serviceWorker"in navigator){let reloading=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!reloading){reloading=true;location.reload()}})}
+let serviceWorkerRegistration;
+let reloading = false;
+if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("controllerchange", () => {
+  if (!reloading) { reloading = true; location.reload(); }
+});
+
+function showUpdateBanner() {
+  if (serviceWorkerRegistration?.waiting && navigator.serviceWorker.controller) $("updateBanner").hidden = false;
+}
+
+async function registerServiceWorker() {
+  if (!("serviceWorker" in navigator)) return;
+  serviceWorkerRegistration = await navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" });
+  const checkWaiting = () => showUpdateBanner();
+  checkWaiting();
+  serviceWorkerRegistration.addEventListener("updatefound", () => {
+    const worker = serviceWorkerRegistration.installing;
+    worker?.addEventListener("statechange", () => {
+      if (worker.state === "installed") checkWaiting();
+    });
+  });
+  serviceWorkerRegistration.update().then(checkWaiting).catch(() => {});
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") serviceWorkerRegistration.update().then(checkWaiting).catch(() => {});
+  });
+  setInterval(() => serviceWorkerRegistration.update().then(checkWaiting).catch(() => {}), 60 * 60 * 1000);
+}
+
+$("applyUpdate").addEventListener("click", () => serviceWorkerRegistration?.waiting?.postMessage({ type: "SKIP_WAITING" }));
+$("dismissUpdate").addEventListener("click", () => { $("updateBanner").hidden = true; });
 
 function openDb(){return new Promise((resolve,reject)=>{const request=indexedDB.open(DB_NAME,1);request.onupgradeneeded=()=>request.result.createObjectStore(STORE,{keyPath:"date"});request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error)})}
 function allDays(){return new Promise((resolve,reject)=>{const request=db.transaction(STORE).objectStore(STORE).getAll();request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error)})}
@@ -26,5 +55,5 @@ $("tsvFile").addEventListener("change",async e=>{const file=e.target.files[0];if
 $("backup").addEventListener("click",async()=>{const blob=new Blob([JSON.stringify({version:1,days:await allDays()},null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="SuiviPointages-backup.json";a.click();URL.revokeObjectURL(url)});
 $("restore").addEventListener("click",()=>$("jsonFile").click());
 $("jsonFile").addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;const data=JSON.parse(await file.text()),days=Array.isArray(data.days)?data.days.filter(x=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)&&Array.isArray(x.punches)&&x.punches.length):[];await clearAndPut(days);await render();setNotice(`${days.length} journée(s) restaurée(s).`,"success");e.target.value=""});
-async function start(){db=await openDb();const now=new Date(),today=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;$("fromDate").value=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-01`;$("toDate").value=today;await render();if("serviceWorker"in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});setNotice("PWA prête. Utilise le favori d'importation pour ajouter une semaine.")}
+async function start(){db=await openDb();const now=new Date(),today=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;$("fromDate").value=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-01`;$("toDate").value=today;await render();registerServiceWorker().catch(()=>{});setNotice("PWA prête. Utilise le favori d'importation pour ajouter une semaine.")}
 start().catch(error=>setNotice(`Erreur de stockage : ${error.message}`,"error"));

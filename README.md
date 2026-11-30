@@ -9,12 +9,13 @@ PWA installable et utilisable hors ligne pour conserver des pointages dans Index
 - Le calcul utilise le premier badgeage des jours enregistrés dans la période choisie.
 - Les samedis, dimanches et journées sans horaire sont ignorés.
 - Les données ne quittent pas le navigateur. Une sauvegarde JSON peut être téléchargée puis restaurée.
+- Lorsqu'une nouvelle version est disponible, un bandeau propose de l'installer sans effacer les données.
 
 ## Publication GitHub Pages
 
 Publier le contenu de ce dossier depuis la branche `main`, dossier `/ (root)`, dans les réglages Pages du dépôt. Le service worker et le manifeste utilisent des chemins relatifs pour fonctionner sous l'URL de projet GitHub Pages.
 
-Le favori prêt à copier se trouve dans `bookmarklet-url.txt`. Dans Chrome, crée un favori, saisis `javascript:` au début de son champ URL si Chrome l'a supprimé, puis colle le reste du contenu du fichier. `bookmarklet-source.js` contient la version lisible du code.
+Le favori prêt à copier se trouve dans `bookmarklet-url.txt`. Dans Chrome, crée un favori, saisis `javascript:` au début de son champ URL si Chrome l'a supprimé, puis colle le reste du contenu du fichier. `bookmarklet-source.js` contient la version lisible du code. Le service worker vérifie les mises à jour au démarrage, au retour sur l'application et une fois par heure ; le bandeau permet de les appliquer ou de les reporter.
 
 ## Stockage et communication
 
