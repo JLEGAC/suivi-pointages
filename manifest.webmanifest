@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Mes pointages Kelio",
+  "name": "Suivi des pointages",
   "short_name": "Pointages",
-  "description": "Suivi local des pointages et de l'heure moyenne d'arrivée.",
+  "description": "Suivi local des pointages et analyse des horaires.",
   "lang": "fr-FR",
   "start_url": "./",
   "scope": "./",

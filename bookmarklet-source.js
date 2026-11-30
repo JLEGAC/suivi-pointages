@@ -1,4 +1,3 @@
-// Remplacer cette URL par l'URL GitHub Pages du dépôt.
 const PWA_URL = "https://jlegac.github.io/suivi-pointages/";
 const PWA_ORIGIN = new URL(PWA_URL).origin;
 
@@ -22,11 +21,11 @@ const PWA_ORIGIN = new URL(PWA_URL).origin;
     return punches.length ? `${date}\t${punches.join("\t")}` : null;
   }).filter(Boolean);
 
-  const popup = window.open(PWA_URL, "KelioTimesheetsPWA");
+  const popup = window.open(PWA_URL, "SuiviPointagesPWA");
   if (!popup) return;
   const ready = new Promise(resolve => {
     const listener = event => {
-      if (event.origin === PWA_ORIGIN && event.data?.type === "KELIO_PWA_READY") {
+      if (event.origin === PWA_ORIGIN && event.data?.type === "POINTAGES_PWA_READY") {
         window.removeEventListener("message", listener);
         resolve();
       }
@@ -34,9 +33,9 @@ const PWA_ORIGIN = new URL(PWA_URL).origin;
     window.addEventListener("message", listener);
     const timer = setInterval(() => {
       if (popup.closed) { clearInterval(timer); window.removeEventListener("message", listener); return; }
-      popup.postMessage({ type: "KELIO_PWA_HELLO" }, PWA_ORIGIN);
+      popup.postMessage({ type: "POINTAGES_PWA_HELLO" }, PWA_ORIGIN);
     }, 300);
   });
   await ready;
-  popup.postMessage({ type: "KELIO_WEEK", rows }, PWA_ORIGIN);
+  popup.postMessage({ type: "POINTAGES_IMPORT_WEEK", rows }, PWA_ORIGIN);
 })();

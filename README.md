@@ -1,10 +1,10 @@
-# Mes pointages Kelio
+# Suivi des pointages
 
-PWA installable et utilisable hors ligne pour conserver les badgeages dans IndexedDB et calculer l'heure moyenne du premier badgeage sur une période.
+PWA installable et utilisable hors ligne pour conserver des pointages dans IndexedDB et analyser les horaires sur une période. Le dépôt est prévu pour accueillir plusieurs outils autour du suivi des horaires.
 
 ## Fonctionnement
 
-- Le bookmarklet lit la semaine Kelio actuellement affichée et transmet les journées avec badgeage à la PWA.
+- Un favori d'importation lit la semaine affichée dans le portail de pointage et transmet les journées à la PWA.
 - La PWA conserve une ligne par date dans son IndexedDB et actualise une date déjà reçue.
 - Le calcul utilise le premier badgeage des jours enregistrés dans la période choisie.
 - Les samedis, dimanches et journées sans horaire sont ignorés.
@@ -14,8 +14,8 @@ PWA installable et utilisable hors ligne pour conserver les badgeages dans Index
 
 Publier le contenu de ce dossier depuis la branche `main`, dossier `/ (root)`, dans les réglages Pages du dépôt. Le service worker et le manifeste utilisent des chemins relatifs pour fonctionner sous l'URL de projet GitHub Pages.
 
-Après publication, remplacer `PWA_URL` dans `bookmarklet-source.js` par l'URL exacte du site, puis convertir ce script en URL de favori commençant par `javascript:`.
+Le favori d'importation utilise l'adresse GitHub Pages de ce dépôt. Le fichier `bookmarklet-source.js` contient son code source.
 
 ## Stockage et communication
 
-IndexedDB est isolée par origine. Le bookmarklet s'exécute sur l'origine Kelio et ne peut pas écrire directement dans l'IndexedDB de GitHub Pages. Il ouvre la PWA et lui transmet la semaine via `window.postMessage`; la PWA vérifie l'origine Kelio avant d'enregistrer les lignes.
+IndexedDB est isolée par origine. Le favori transmet les pointages à la PWA via `window.postMessage`; la PWA n'accepte que les messages provenant de l'origine autorisée dans `app.js`.
