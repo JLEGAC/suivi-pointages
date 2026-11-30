@@ -10,13 +10,14 @@ const PWA_ORIGIN = new URL(PWA_URL).origin;
   };
   scan(window);
   const table = docs.flatMap(doc => [...doc.querySelectorAll("table.bordered")])
-    .find(el => el.querySelector('a[onclick*="fcAfficherBadgeagesJour"]'));
+    .find(el => el.querySelector("a[onclick*=\"fcAfficherBadgeagesJour\"]"));
   const rows = [...table.querySelectorAll(":scope>tbody>tr")].map(row => {
-    const date = row.querySelector('a[onclick*="fcAfficherBadgeagesJour"]')?.textContent.trim();
+    const date = row.querySelector("a[onclick*=\"fcAfficherBadgeagesJour\"]")?.textContent.trim();
     if (!/^\d{2}\/\d{2}\/\d{4}$/.test(date || "")) return null;
     const [day, month, year] = date.split("/").map(Number);
     if ([0, 6].includes(new Date(year, month - 1, day).getDay())) return null;
-    const punches = [...row.querySelectorAll('td[width="*"]')]
+    const punches = [...row.querySelectorAll("td")]
+      .filter(cell => cell.getAttribute("width") === "*")
       .map(cell => cell.textContent.match(/\b\d{2}:\d{2}\b/)?.[0] || "").filter(Boolean);
     return punches.length ? `${date}\t${punches.join("\t")}` : null;
   }).filter(Boolean);
