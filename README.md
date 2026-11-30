@@ -14,7 +14,7 @@ PWA installable et utilisable hors ligne pour conserver des pointages dans Index
 
 Publier le contenu de ce dossier depuis la branche `main`, dossier `/ (root)`, dans les réglages Pages du dépôt. Le service worker et le manifeste utilisent des chemins relatifs pour fonctionner sous l'URL de projet GitHub Pages.
 
-Le favori d'importation utilise l'adresse GitHub Pages de ce dépôt. Le fichier `bookmarklet-source.js` contient son code source.
+Le favori prêt à copier se trouve dans `bookmarklet-url.txt`. Dans Chrome, crée un favori, saisis `javascript:` au début de son champ URL si Chrome l'a supprimé, puis colle le reste du contenu du fichier. `bookmarklet-source.js` contient la version lisible du code.
 
 ## Stockage et communication
 
