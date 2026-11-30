@@ -1,5 +1,5 @@
 // Remplacer cette URL par l'URL GitHub Pages du dépôt.
-const PWA_URL = "https://VOTRE-COMPTE.github.io/kelio-timesheets/";
+const PWA_URL = "https://jlegac.github.io/suivi-pointages/";
 const PWA_ORIGIN = new URL(PWA_URL).origin;
 
 (async () => {
