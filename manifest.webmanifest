@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "Mes pointages Kelio",
+  "short_name": "Pointages",
+  "description": "Suivi local des pointages et de l'heure moyenne d'arrivée.",
+  "lang": "fr-FR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f7f9",
+  "theme_color": "#13a8dc",
+  "icons": [
+    {"src":"./assets/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+  ]
+}

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#13a8dc">
+  <meta name="description" content="Suivi personnel des pointages Kelio, stocké localement.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <title>Mes pointages</title>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><img src="./assets/icon.svg" alt=""><span>Mes pointages</span></div>
+    <span class="local-badge">Stockage local</span>
+  </header>
+
+  <main class="page">
+    <section class="intro">
+      <div>
+        <p class="eyebrow">SUIVI PERSONNEL</p>
+        <h1>Heure moyenne d'arrivée</h1>
+        <p class="subtitle">Choisis une période pour analyser tes premiers badgeages.</p>
+      </div>
+      <div class="actions">
+        <button id="importTsv" class="button secondary" type="button">Importer un TSV</button>
+        <button id="backup" class="button secondary" type="button">Sauvegarder les données</button>
+        <input id="tsvFile" type="file" accept=".tsv,text/tab-separated-values,text/plain" hidden>
+      </div>
+    </section>
+
+    <section class="filters card" aria-label="Période d'analyse">
+      <label>Du <input id="fromDate" type="date"></label>
+      <label>Au <input id="toDate" type="date"></label>
+      <button id="applyDates" class="button primary" type="button">Afficher</button>
+    </section>
+
+    <section class="summary-grid" aria-live="polite">
+      <article class="average-card">
+        <p class="metric-label">MOYENNE D'ARRIVÉE</p>
+        <p id="average" class="average">--:--</p>
+        <p id="periodLabel" class="muted">Sélectionne une période</p>
+      </article>
+      <article class="stat-card card"><span class="metric-label">JOURS AVEC POINTAGE</span><strong id="daysCount">0</strong><span class="muted">jours pris en compte</span></article>
+      <article class="stat-card card"><span class="metric-label">POINTAGES ENREGISTRÉS</span><strong id="totalCount">0</strong><span class="muted">journées au total</span></article>
+    </section>
+
+    <section class="card data-card">
+      <div class="section-heading">
+        <div><h2>Journées enregistrées</h2><p class="muted">Le premier horaire de chaque journée sert au calcul.</p></div>
+        <button id="restore" class="text-button" type="button">Restaurer une sauvegarde</button>
+        <input id="jsonFile" type="file" accept="application/json,.json" hidden>
+      </div>
+      <div id="notice" class="notice" role="status">En attente de pointages Kelio.</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Date</th><th>Arrivée</th><th>Pointages</th></tr></thead>
+          <tbody id="daysTable"></tbody>
+        </table>
+        <p id="emptyState" class="empty" hidden>Aucune journée avec pointage sur cette période.</p>
+      </div>
+    </section>
+    <p class="privacy-note">Les données restent dans le stockage local de ce navigateur. Pense à télécharger une sauvegarde de temps en temps.</p>
+  </main>
+  <script src="./app.js" defer></script>
+</body>
+</html>
