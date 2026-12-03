@@ -45,7 +45,7 @@ function setNotice(message,kind=""){const el=$("notice");el.textContent=message;
 function toMinutes(value){const m=/^(\d{1,2}):(\d{2})$/.exec(value||"");return m?Number(m[1])*60+Number(m[2]):null}
 function formatAverage(minutes){if(minutes===null)return "--:--";const rounded=Math.round(minutes);return `${String(Math.floor(rounded/60)).padStart(2,"0")}:${String(rounded%60).padStart(2,"0")}`}
 function selectedRange(){return {from:$("fromDate").value,to:$("toDate").value}}
-function dailyWorkMinutes(punches){let total=0,periods=0;for(let i=0;i+1<punches.length;i+=2){const start=toMinutes(punches[i]),end=toMinutes(punches[i+1]);if(start!==null&&end!==null&&end>=start){total+=Math.max(0,Math.round(end-start-6.5));periods++}}return periods?total:0}
+function dailyWorkMinutes(punches,active=false,nowMinutes=0){let total=0,periods=0;for(let i=0;i<punches.length;i+=2){const start=toMinutes(punches[i]),end=punches[i+1]?toMinutes(punches[i+1]):active?nowMinutes:null;if(start!==null&&end!==null&&end>=start){total+=Math.max(0,Math.round(end-start-6.5));periods++}}return periods?total:0}
 function mondayOf(iso){const date=new Date(`${iso}T00:00:00Z`);date.setUTCDate(date.getUTCDate()-(date.getUTCDay()+6)%7);return date.toISOString().slice(0,10)}
 function standardMinutes(iso){const friday=new Date(`${iso}T00:00:00Z`).getUTCDay()===5;return Math.round(270-6.5)+Math.round((friday?150:210)-6.5)}
 function formatDuration(minutes,withSign=false){if(minutes===null)return "--:--";const rounded=Math.round(Math.abs(minutes)),sign=withSign?(minutes>0?"+":minutes<0?"−":""):"";return `${sign}${Math.floor(rounded/60)} h ${String(rounded%60).padStart(2,"0")}`}
@@ -73,7 +73,7 @@ async function render(){
     for(let offset=0;offset<5;offset++){
       const date=new Date(start);date.setUTCDate(start.getUTCDate()+offset);const iso=date.toISOString().slice(0,10);
       if((from&&iso<from)||(to&&iso>to)||iso>today)continue;
-      weekDays++;const record=records.get(iso),theoretical=standardMinutes(iso),effective=record?dailyWorkMinutes(record.punches):theoretical;
+      weekDays++;const record=records.get(iso),theoretical=standardMinutes(iso),nowMinutes=now.getHours()*60+now.getMinutes(),effective=record?dailyWorkMinutes(record.punches,iso===today,nowMinutes):theoretical;
       if(record)recordedMinutes+=effective;else{estimatedMinutes+=effective;estimated++}
       const credit=effective-theoretical;cumulativeCredit+=credit;weekMinutes+=effective;weekTarget+=theoretical;
       detailRows.push({date:iso,punches:record?.punches||[],theoretical,effective,total:effective,credit,cumulative:cumulativeCredit,estimated:!record});
@@ -98,5 +98,5 @@ $("applyDates").addEventListener("click",render);
 $("backup").addEventListener("click",async()=>{const blob=new Blob([JSON.stringify({version:1,days:await allDays()},null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="SuiviPointages-backup.json";a.click();URL.revokeObjectURL(url)});
 $("restore").addEventListener("click",()=>$("jsonFile").click());
 $("jsonFile").addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;const data=JSON.parse(await file.text()),days=Array.isArray(data.days)?data.days.filter(x=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)&&Array.isArray(x.punches)&&x.punches.length):[];await clearAndPut(days);await render();setNotice(`${days.length} journée(s) restaurée(s).`,"success");e.target.value=""});
-async function start(){db=await openDb();const now=new Date(),today=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;$("fromDate").value=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-01`;$("toDate").value=today;await render();registerServiceWorker().catch(()=>{});setNotice("PWA prête. Utilise le favori d'importation pour ajouter une semaine.")}
+async function start(){db=await openDb();const now=new Date(),today=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;$("fromDate").value=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-01`;$("toDate").value=today;await render();setInterval(()=>render().catch(()=>{}),60*1000);registerServiceWorker().catch(()=>{});setNotice("PWA prête. Utilise le favori d'importation pour ajouter une semaine.")}
 start().catch(error=>setNotice(`Erreur de stockage : ${error.message}`,"error"));
