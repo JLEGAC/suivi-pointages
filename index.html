@@ -28,13 +28,11 @@
     <section class="intro">
       <div>
         <p class="eyebrow">SUIVI PERSONNEL</p>
-        <h1>Heure moyenne d'arrivée</h1>
-        <p class="subtitle">Choisis une période pour analyser tes premiers badgeages.</p>
+        <h1>Analyse de mes pointages</h1>
+        <p class="subtitle">Arrivées, pauses, départs et temps de travail sur la période choisie.</p>
       </div>
       <div class="actions">
-        <button id="importTsv" class="button secondary" type="button">Importer un TSV</button>
         <button id="backup" class="button secondary" type="button">Sauvegarder les données</button>
-        <input id="tsvFile" type="file" accept=".tsv,text/tab-separated-values,text/plain" hidden>
       </div>
     </section>
 
@@ -50,20 +48,29 @@
         <p id="average" class="average">--:--</p>
         <p id="periodLabel" class="muted">Sélectionne une période</p>
       </article>
+      <article class="stat-card card"><span class="metric-label">PAUSE DÉJEUNER MOYENNE</span><strong id="lunchAverage">--:--</strong><span class="muted">entre les 2ᵉ et 3ᵉ badgeages</span></article>
+      <article class="stat-card card"><span class="metric-label">HEURE MOYENNE DE DÉPART</span><strong id="departureAverage">--:--</strong><span class="muted">jours avec au moins 4 badgeages</span></article>
+      <article class="stat-card card"><span class="metric-label">TEMPS POINTÉ</span><strong id="recordedTotal">0 h 00</strong><span class="muted">badgeages réels, pauses courtes déduites</span></article>
+      <article class="stat-card card"><span class="metric-label">TEMPS ESTIMÉ</span><strong id="estimatedTotal">0 h 00</strong><span id="estimatedDays" class="muted">horaires standard appliqués : 0 jour</span></article>
+      <article class="stat-card card"><span class="metric-label">TEMPS COMPTABILISÉ</span><strong id="workedTotal">0 h 00</strong><span class="muted">temps pointé + temps estimé</span></article>
+      <article class="stat-card card"><span class="metric-label">ÉCART CUMULÉ À 38 H/SEMAINE</span><strong id="weeklyBalance">--:--</strong><span id="weeksCount" class="muted">0 semaine calculée</span><span class="muted">planning net standard : 38 h</span></article>
       <article class="stat-card card"><span class="metric-label">JOURS AVEC POINTAGE</span><strong id="daysCount">0</strong><span class="muted">jours pris en compte</span></article>
-      <article class="stat-card card"><span class="metric-label">POINTAGES ENREGISTRÉS</span><strong id="totalCount">0</strong><span class="muted">journées au total</span></article>
+      <article class="stat-card card"><span class="metric-label">JOURNÉES ENREGISTRÉES</span><strong id="totalCount">0</strong><span class="muted">journées au total</span></article>
     </section>
 
     <section class="card data-card">
       <div class="section-heading">
-        <div><h2>Journées enregistrées</h2><p class="muted">Le premier horaire de chaque journée sert au calcul.</p></div>
+      <div><h2>Détail des pointages et cumuls</h2><p class="muted">Chaque pause courte de 6 min 30 s est déduite. Les jours ouvrés manquants d’une semaine avec pointage suivent le planning standard.</p></div>
         <button id="restore" class="text-button" type="button">Restaurer une sauvegarde</button>
         <input id="jsonFile" type="file" accept="application/json,.json" hidden>
       </div>
       <div id="notice" class="notice" role="status">En attente de pointages.</div>
       <div class="table-wrap">
-        <table>
-          <thead><tr><th>Date</th><th>Arrivée</th><th>Pointages</th></tr></thead>
+        <table class="kelio-table">
+          <thead>
+            <tr class="group-head"><th rowspan="2">Jour</th><th colspan="4" class="punch-group"></th><th colspan="3" class="cum-group">CUMUL</th><th colspan="2" class="credit-group">CRÉDIT / DÉBIT</th></tr>
+            <tr><th>1</th><th>2</th><th>3</th><th>4</th><th>Théorique</th><th>Effectif</th><th>Total</th><th>Jour</th><th>Total</th></tr>
+          </thead>
           <tbody id="daysTable"></tbody>
         </table>
         <p id="emptyState" class="empty" hidden>Aucune journée avec pointage sur cette période.</p>

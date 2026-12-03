@@ -16,7 +16,7 @@
     .flatMap(doc => [...doc.querySelectorAll("table.bordered")])
     .find(element => element.querySelector("a[onclick*=\"fcAfficherBadgeagesJour\"]"));
   if (!table) {
-    alert("Tableau des présences introuvable. Ouvre l’écran Présence.");
+    window.open("https://groupe-installux.kelio.io/open/bwt/portail.jsp#resultats", "_blank");
     return;
   }
 
@@ -34,14 +34,45 @@
     })
     .filter(Boolean);
 
-  const popup = window.open(url, "SuiviPointagesPWA");
-  if (!popup) return;
+  const slot = "__suiviPointagesPwaWindow";
+  let popup = window[slot];
+  if (!popup || popup.closed) {
+    popup = window.open(url, "SuiviPointagesPWA");
+    if (!popup) return;
+    window[slot] = popup;
+  } else {
+    popup.focus();
+  }
+
   let timer;
+  let imported = false;
   const listener = event => {
-    if (event.origin !== origin || event.data?.type !== "POINTAGES_PWA_READY") return;
-    clearInterval(timer);
-    window.removeEventListener("message", listener);
-    popup.postMessage({ type: "POINTAGES_IMPORT_WEEK", rows }, origin);
+    if (event.origin !== origin || event.source !== popup) return;
+    if (event.data?.type === "POINTAGES_PWA_READY" && !imported) {
+      imported = true;
+      clearInterval(timer);
+      popup.postMessage({ type: "POINTAGES_IMPORT_WEEK", rows }, origin);
+      return;
+    }
+    if (event.data?.type === "POINTAGES_IMPORT_RESULT") {
+      const calendarDocument = documents.find(doc => doc.querySelector("a.calSemaine")) || document;
+      const weekLink = calendarDocument.querySelector("a.calSemaine");
+      const calendar = weekLink?.closest("table");
+      const bounds = calendar?.getBoundingClientRect();
+      const notice = calendarDocument.createElement("div");
+      notice.textContent = `Ajoutées : ${event.data.added}\nMises à jour : ${event.data.updated}\nDéjà à jour : ${event.data.unchanged}`;
+      notice.style.cssText = "position:fixed;z-index:999999;box-sizing:border-box;width:180px;padding:8px 10px;background:#1ba6db;color:white;font-family:Arial,sans-serif;font-size:12px;line-height:1.5;white-space:pre-line;text-align:center;";
+      if (bounds) {
+        notice.style.top = `${bounds.bottom + 6}px`;
+        notice.style.left = `${bounds.left}px`;
+      } else {
+        notice.style.top = "15px";
+        notice.style.right = "15px";
+      }
+      calendarDocument.body.appendChild(notice);
+      setTimeout(() => notice.remove(), 5000);
+      window.removeEventListener("message", listener);
+    }
   };
   window.addEventListener("message", listener);
   timer = setInterval(() => {
