@@ -13,3 +13,20 @@
 .kelio-table .duration-cell{min-width:76px}
 .kelio-table tbody tr.estimated-row .date-cell{box-shadow:inset 3px 0 #19a6d7}
 @media(max-width:760px){.kelio-table{min-width:980px}.table-wrap{overscroll-behavior-x:contain}}
+
+.filters{align-items:flex-start;justify-content:space-between;gap:24px}
+.date-range-controls{display:flex;align-items:end;gap:14px;flex-wrap:wrap}
+.week-picker{width:232px;flex:0 0 232px;border:1px solid #aeb8bc;background:#fff;color:#111;font-family:Arial,Helvetica,sans-serif;font-size:12px}
+.calendar-year,.calendar-month{height:20px;display:flex;align-items:center;justify-content:center;gap:8px;background:#ededed;border-bottom:1px solid #b9b9b9}
+.calendar-year strong,.calendar-month strong{font-size:12px;font-weight:400}
+.calendar-year button,.calendar-month button{width:17px;height:18px;padding:0;border:0;background:transparent;color:#777;font:16px/16px Arial;cursor:pointer}
+.week-calendar{width:100%;border-collapse:collapse;text-align:center;font-family:Arial,Helvetica,sans-serif}
+.week-calendar th{padding:2px 3px;background:#19a6d7;color:#fff;border:1px solid #d5d5d5;font-size:12px;line-height:15px;letter-spacing:0;text-transform:none}
+.week-calendar td{height:19px;padding:0 3px;border:1px solid #d5d5d5;color:#111;font-size:12px;line-height:18px}
+.week-calendar tbody tr{cursor:pointer}
+.week-calendar tbody tr:hover td{background:#dff3fa}
+.week-calendar .week-number{width:100%;padding:0;border:0;background:transparent;color:#145ea8;font:inherit;cursor:pointer}
+.week-calendar .outside-month{color:#999;background:#f0f0f0}
+.week-calendar .selected-week td{background:#c9effb;color:#075b85;font-weight:700}
+.week-calendar .selected-week .week-number{color:#075b85;font-weight:700}
+@media(max-width:760px){.filters{align-items:stretch;flex-direction:column}.date-range-controls{align-items:stretch}.date-range-controls label{flex:1;min-width:135px}.date-range-controls input{min-width:0;width:100%}.date-range-controls .button{width:100%}.week-picker{align-self:center;max-width:100%}}

@@ -9,7 +9,7 @@ PWA installable et utilisable hors ligne pour conserver des pointages dans Index
 - Les moyennes d'arrivée et de départ et la pause déjeuner moyenne sont calculées à partir des badgeages réels ; le départ utilise les journées avec au moins quatre badgeages.
 - Le temps travaillé additionne les intervalles entrée/sortie et déduit 6 min 30 s par demi-journée, avec arrondi à la minute de chaque intervalle.
 - Pour la journée en cours, un badgeage sans sortie est compté jusqu’à l’heure actuelle ; l’affichage se met à jour chaque minute.
-- Le tableau détaillé reprend les badgeages, le théorique et l’effectif par jour, le total journalier et le crédit/débit du jour et de la période. Les cumuls hebdomadaires suivent l’objectif de 38 h.
+- Le tableau détaillé reprend les badgeages, le théorique et l’effectif par jour, le total journalier et le crédit/débit du jour et de la période. Le calendrier permet de sélectionner une semaine entière ; les champs de dates restent disponibles pour une période personnalisée.
 - Dans une semaine comportant au moins un pointage, les jours ouvrés sans badgeage sont estimés : 7 h 48 du lundi au jeudi et 6 h 48 le vendredi, selon les horaires standard et les pauses courtes. Les semaines sans aucun pointage ne sont pas inventées.
 - Les samedis, dimanches et journées sans horaire sont ignorés.
 - Les données ne quittent pas le navigateur. Une sauvegarde JSON peut être téléchargée puis restaurée.

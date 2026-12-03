@@ -5,6 +5,8 @@ const $ = id => document.getElementById(id);
 let db;
 let serviceWorkerRegistration;
 let reloading = false;
+let calendarDate = new Date();
+let selectedWeekMonday = null;
 if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("controllerchange", () => {
   if (!reloading) { reloading = true; location.reload(); }
 });
@@ -45,6 +47,14 @@ function setNotice(message,kind=""){const el=$("notice");el.textContent=message;
 function toMinutes(value){const m=/^(\d{1,2}):(\d{2})$/.exec(value||"");return m?Number(m[1])*60+Number(m[2]):null}
 function formatAverage(minutes){if(minutes===null)return "--:--";const rounded=Math.round(minutes);return `${String(Math.floor(rounded/60)).padStart(2,"0")}:${String(rounded%60).padStart(2,"0")}`}
 function selectedRange(){return {from:$("fromDate").value,to:$("toDate").value}}
+function isoDate(date){return date.toISOString().slice(0,10)}
+function sundayOf(monday){const date=new Date(monday+"T00:00:00Z");date.setUTCDate(date.getUTCDate()+6);return isoDate(date)}
+function isoWeekNumber(date){const thursday=new Date(date);thursday.setUTCDate(thursday.getUTCDate()+3-((thursday.getUTCDay()+6)%7));const firstThursday=new Date(Date.UTC(thursday.getUTCFullYear(),0,4));firstThursday.setUTCDate(firstThursday.getUTCDate()+3-((firstThursday.getUTCDay()+6)%7));return 1+Math.round((thursday-firstThursday)/604800000)}
+function renderWeekCalendar(){const year=calendarDate.getFullYear(),month=calendarDate.getMonth();$("calendarYear").textContent=year;$("calendarMonth").textContent=new Intl.DateTimeFormat("fr-FR",{month:"long",timeZone:"UTC"}).format(new Date(Date.UTC(year,month,1)));const body=$("weekCalendar");body.replaceChildren();const first=new Date(Date.UTC(year,month,1)),offset=(first.getUTCDay()+6)%7,daysInMonth=new Date(Date.UTC(year,month+1,0)).getUTCDate(),weekCount=Math.ceil((offset+daysInMonth)/7),gridStart=new Date(first);gridStart.setUTCDate(first.getUTCDate()-offset);for(let week=0;week<weekCount;week++){const start=new Date(gridStart);start.setUTCDate(gridStart.getUTCDate()+week*7);const monday=isoDate(start),row=document.createElement("tr");if(monday===selectedWeekMonday){row.className="selected-week";row.setAttribute("aria-selected","true")}const weekCell=document.createElement("td"),select=document.createElement("button");select.type="button";select.className="week-number";select.textContent=isoWeekNumber(start);select.setAttribute("aria-label","Afficher la semaine "+select.textContent);weekCell.append(select);row.append(weekCell);for(let day=0;day<7;day++){const date=new Date(start);date.setUTCDate(start.getUTCDate()+day);const cell=document.createElement("td");cell.textContent=date.getUTCDate();if(date.getUTCMonth()!==month)cell.className="outside-month";row.append(cell)}row.addEventListener("click",()=>selectWeek(monday));body.append(row)}}
+function selectWeek(monday){selectedWeekMonday=monday;$("fromDate").value=monday;$("toDate").value=sundayOf(monday);renderWeekCalendar();render()}
+function syncSelectedWeek(){const range=selectedRange();selectedWeekMonday=range.from&&range.to&&mondayOf(range.from)===range.from&&sundayOf(range.from)===range.to?range.from:null;renderWeekCalendar()}
+function shiftCalendarMonth(amount){calendarDate=new Date(calendarDate.getFullYear(),calendarDate.getMonth()+amount,1);renderWeekCalendar()}
+function shiftCalendarYear(amount){calendarDate=new Date(calendarDate.getFullYear()+amount,calendarDate.getMonth(),1);renderWeekCalendar()}
 function dailyWorkMinutes(punches,active=false,nowMinutes=0){let total=0,periods=0;for(let i=0;i<punches.length;i+=2){const start=toMinutes(punches[i]),end=punches[i+1]?toMinutes(punches[i+1]):active?nowMinutes:null;if(start!==null&&end!==null&&end>=start){total+=Math.max(0,Math.round(end-start-6.5));periods++}}return periods?total:0}
 function mondayOf(iso){const date=new Date(`${iso}T00:00:00Z`);date.setUTCDate(date.getUTCDate()-(date.getUTCDay()+6)%7);return date.toISOString().slice(0,10)}
 function standardMinutes(iso){const friday=new Date(`${iso}T00:00:00Z`).getUTCDay()===5;return Math.round(270-6.5)+Math.round((friday?150:210)-6.5)}
@@ -95,8 +105,13 @@ function normalizeRows(lines){const result=[];for(const line of lines){const par
 async function importLines(lines,source="Import"){const incoming=normalizeRows(lines),existing=new Map((await allDays()).map(x=>[x.date,x])),counts={added:0,updated:0,unchanged:0};for(const row of incoming){const old=existing.get(row.date);if(!old)counts.added++;else if(JSON.stringify(old.punches)!==JSON.stringify(row.punches))counts.updated++;else counts.unchanged++;existing.set(row.date,row)}await putDays(incoming);await render();setNotice(`${source} : ${counts.added} ajoutée(s), ${counts.updated} mise(s) à jour, ${counts.unchanged} déjà à jour.`,"success");return counts}
 window.addEventListener("message",async event=>{if(event.origin!==ALLOWED_IMPORT_ORIGIN||!event.data)return;if(event.data.type==="POINTAGES_PWA_HELLO"){event.source?.postMessage({type:"POINTAGES_PWA_READY"},event.origin);return}if(event.data.type==="POINTAGES_IMPORT_WEEK"&&Array.isArray(event.data.rows)){const result=await importLines(event.data.rows);event.source?.postMessage({type:"POINTAGES_IMPORT_RESULT",...result},event.origin)}});
 $("applyDates").addEventListener("click",render);
+$("applyDates").addEventListener("click",syncSelectedWeek);
+$("previousMonth").addEventListener("click",()=>shiftCalendarMonth(-1));
+$("nextMonth").addEventListener("click",()=>shiftCalendarMonth(1));
+$("previousYear").addEventListener("click",()=>shiftCalendarYear(-1));
+$("nextYear").addEventListener("click",()=>shiftCalendarYear(1));
 $("backup").addEventListener("click",async()=>{const blob=new Blob([JSON.stringify({version:1,days:await allDays()},null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="SuiviPointages-backup.json";a.click();URL.revokeObjectURL(url)});
 $("restore").addEventListener("click",()=>$("jsonFile").click());
 $("jsonFile").addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;const data=JSON.parse(await file.text()),days=Array.isArray(data.days)?data.days.filter(x=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)&&Array.isArray(x.punches)&&x.punches.length):[];await clearAndPut(days);await render();setNotice(`${days.length} journée(s) restaurée(s).`,"success");e.target.value=""});
-async function start(){db=await openDb();const now=new Date(),today=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;$("fromDate").value=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-01`;$("toDate").value=today;await render();setInterval(()=>render().catch(()=>{}),60*1000);registerServiceWorker().catch(()=>{});setNotice("PWA prête. Utilise le favori d'importation pour ajouter une semaine.")}
+async function start(){db=await openDb();const now=new Date(),today=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;$("fromDate").value=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-01`;$("toDate").value=today;selectedWeekMonday=mondayOf(today);calendarDate=new Date(now.getFullYear(),now.getMonth(),1);$("fromDate").value=selectedWeekMonday;$("toDate").value=sundayOf(selectedWeekMonday);renderWeekCalendar();await render();setInterval(()=>render().catch(()=>{}),60*1000);registerServiceWorker().catch(()=>{});setNotice("PWA prête. Utilise le favori d'importation pour ajouter une semaine.")}
 start().catch(error=>setNotice(`Erreur de stockage : ${error.message}`,"error"));

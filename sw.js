@@ -1,4 +1,4 @@
-const CACHE = "suivi-pointages-v6";
+const CACHE = "suivi-pointages-v7";
 const FILES = ["./", "./index.html", "./style.css", "./app.js", "./manifest.webmanifest", "./assets/icon.svg"];
 
 self.addEventListener("install", event => {

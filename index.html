@@ -37,9 +37,19 @@
     </section>
 
     <section class="filters card" aria-label="Période d'analyse">
-      <label>Du <input id="fromDate" type="date"></label>
-      <label>Au <input id="toDate" type="date"></label>
-      <button id="applyDates" class="button primary" type="button">Afficher</button>
+      <div class="date-range-controls">
+        <label>Du <input id="fromDate" type="date"></label>
+        <label>Au <input id="toDate" type="date"></label>
+        <button id="applyDates" class="button primary" type="button">Afficher</button>
+      </div>
+      <section class="week-picker" aria-label="Choisir une semaine">
+        <div class="calendar-year"><button id="previousYear" type="button" aria-label="Année précédente">‹</button><strong id="calendarYear"></strong><button id="nextYear" type="button" aria-label="Année suivante">›</button></div>
+        <div class="calendar-month"><button id="previousMonth" type="button" aria-label="Mois précédent">‹</button><strong id="calendarMonth"></strong><button id="nextMonth" type="button" aria-label="Mois suivant">›</button></div>
+        <table class="week-calendar">
+          <thead><tr><th>Sem.</th><th>Lu</th><th>Ma</th><th>Me</th><th>Je</th><th>Ve</th><th>Sa</th><th>Di</th></tr></thead>
+          <tbody id="weekCalendar"></tbody>
+        </table>
+      </section>
     </section>
 
     <section class="summary-grid" aria-live="polite">
