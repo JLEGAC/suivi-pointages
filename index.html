@@ -8,12 +8,13 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css">
+  <script>try{const theme=localStorage.getItem("suivi-pointages-theme");if(theme==="dark")document.documentElement.dataset.theme="dark"}catch{}</script>
   <title>Mes pointages</title>
 </head>
 <body>
   <header class="topbar">
     <div class="brand"><img src="./assets/icon.svg" alt=""><span>Mes pointages</span></div>
-    <span class="local-badge">Stockage local</span>
+    <div class="topbar-actions"><button id="themeToggle" class="theme-toggle" type="button" aria-pressed="false">☾ Thème sombre</button><span class="local-badge">Stockage local</span></div>
   </header>
 
   <div id="updateBanner" class="update-banner" role="status" hidden>
@@ -70,7 +71,7 @@
 
     <section class="card data-card">
       <div class="section-heading">
-      <div><h2>Détail des pointages et cumuls</h2><p class="muted">Une pause courte de 6 min 30 s est déduite par demi-journée terminée ; l’intervalle en cours est compté sans déduction. La pause déjeuner minimale est de 30 min ; un retour anticipé est compté après ces 30 min. Les jours ouvrés manquants d’une semaine avec pointage suivent le planning standard. Clique sur « Calcul » pour voir le détail d’une journée.</p></div>
+      <div><h2>Détail des pointages et cumuls</h2><p class="muted">Une pause courte de 6 min 30 s est déduite par demi-journée terminée ; l’intervalle en cours est compté sans déduction. La pause déjeuner minimale est de 30 min ; un retour anticipé est compté après ces 30 min. La même formule de flexibilité s’applique à chaque journée : Total = Effectif + max(0, arrivée − 09:00). Les jours ouvrés manquants d’une semaine avec pointage suivent le planning standard. Clique sur « Calcul » pour voir le détail d’une journée.</p></div>
         <button id="restore" class="text-button" type="button">Restaurer une sauvegarde</button>
         <input id="jsonFile" type="file" accept="application/json,.json" hidden>
       </div>

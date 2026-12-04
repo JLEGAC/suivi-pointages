@@ -10,6 +10,8 @@ PWA installable et utilisable hors ligne pour conserver des pointages dans Index
 - Le temps travaillé additionne les intervalles entrée/sortie et déduit 6 min 30 s par demi-journée terminée, avec arrondi à la minute de chaque intervalle. Un intervalle en cours est compté sans déduction. Si la pause déjeuner est inférieure à 30 min, le temps de l’après-midi est calculé à partir de la sortie du matin + 30 min.
 - Pour la journée en cours, un badgeage sans sortie est compté jusqu’à l’heure actuelle ; l’affichage se met à jour chaque minute.
 - Le tableau détaillé reprend les badgeages, le théorique et l’effectif par jour, le total journalier et le crédit/débit du jour et de la période. Le bouton « Calcul » affiche le détail des intervalles, de la pause déjeuner et des déductions. Le calendrier permet de sélectionner une semaine entière ; les champs de dates restent disponibles pour une période personnalisée.
+- Le Total applique la même formule à chaque journée avec une arrivée connue : `Effectif + max(0, arrivée - 09:00)`. Cette hypothèse reproduit notamment les écarts observés les 12/10 (27 min) et 05/02 (3 min). Elle ne reproduit pas toutes les valeurs Kelio ; aucune exception par date n'est ajoutée.
+- Le thème clair/sombre est sélectionnable dans l’en-tête et le choix est conservé dans le navigateur.
 - Dans une semaine comportant au moins un pointage, les jours ouvrés sans badgeage gardent un effectif de 0:00, mais leur total est estimé au standard : 7 h 48 du lundi au jeudi et 6 h 48 le vendredi. Les semaines sans aucun pointage ne sont pas inventées.
 - Les samedis, dimanches et journées sans horaire sont ignorés.
 - Les données ne quittent pas le navigateur. Une sauvegarde JSON peut être téléchargée puis restaurée.

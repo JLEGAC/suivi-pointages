@@ -39,3 +39,48 @@
 .calculation-block{padding:10px 12px;border-left:3px solid #19a6d7;border-radius:5px;background:#fff;white-space:normal}
 .calculation-block strong{display:block;color:#175b72;font-size:12px;margin-bottom:5px}
 .calculation-block p{margin:0;color:#52626e;font-size:12px;line-height:1.45;white-space:normal}
+
+.topbar-actions{display:flex;align-items:center;gap:10px}
+.theme-toggle{border:1px solid var(--line);border-radius:20px;padding:7px 12px;background:var(--card);color:inherit;font:600 12px Inter,Segoe UI,Arial,sans-serif;cursor:pointer}
+.theme-toggle:hover{border-color:var(--blue)}
+
+:root[data-theme="dark"]{color-scheme:dark;color:#e8e9eb;background:#0d0e10;--line:#34363a;--muted:#a0a4aa;--card:#1d1e20;--blue-dark:#54c7ed}
+:root[data-theme="dark"] body{background:#0d0e10;color:#e8e9eb}
+:root[data-theme="dark"] .topbar{background:#111214;border-color:#292b2f}
+:root[data-theme="dark"] .brand{color:#f4f4f5}
+:root[data-theme="dark"] .local-badge{background:#1b3038;color:#8bdcf6}
+:root[data-theme="dark"] .theme-toggle{background:#202124;border-color:#3b3d42;color:#e8e9eb}
+:root[data-theme="dark"] .card,:root[data-theme="dark"] .stat-card{background:#1b1c1f;border-color:#303237;box-shadow:0 6px 22px rgba(0,0,0,.2)}
+:root[data-theme="dark"] .average-card{background:#087fa8;box-shadow:0 7px 20px rgba(0,0,0,.24)}
+:root[data-theme="dark"] .secondary{background:#202124;color:#c7eefa;border-color:#3a3d42}
+:root[data-theme="dark"] .filters label{color:#bdc1c7}
+:root[data-theme="dark"] .filters input{background:#111214;color:#f0f1f2;border-color:#45484e;color-scheme:dark}
+:root[data-theme="dark"] .notice{background:#172a31;color:#a8deef}
+:root[data-theme="dark"] .notice.error{background:#3a2222;color:#ffb5ad}
+:root[data-theme="dark"] .notice.success{background:#1a3025;color:#a9e3bc}
+:root[data-theme="dark"] .kelio-table{color:#c6c8cb}
+:root[data-theme="dark"] .kelio-table th{color:#a9b0b6}
+:root[data-theme="dark"] .kelio-table .cum-group,:root[data-theme="dark"] .kelio-table .credit-group{color:#34b8e4;border-color:#24a8d7}
+:root[data-theme="dark"] .kelio-table td{color:#d0d2d5}
+:root[data-theme="dark"] .kelio-table tbody tr:nth-child(odd) td{background:#292a2d}
+:root[data-theme="dark"] .kelio-table .date-cell{color:#9bcff0}
+:root[data-theme="dark"] .kelio-table tbody tr.estimated-row .date-cell{box-shadow:inset 3px 0 #23addb}
+:root[data-theme="dark"] .week-picker{background:#1c1d20;border-color:#494c51;color:#eee}
+:root[data-theme="dark"] .calendar-year,:root[data-theme="dark"] .calendar-month{background:#26282b;border-color:#44474c}
+:root[data-theme="dark"] .calendar-year button,:root[data-theme="dark"] .calendar-month button{color:#c3c6cb}
+:root[data-theme="dark"] .week-calendar th{background:#149dc8;border-color:#4b5055;color:#fff}
+:root[data-theme="dark"] .week-calendar td{background:#1c1d20;border-color:#45484d;color:#e2e4e6}
+:root[data-theme="dark"] .week-calendar tbody tr:hover td{background:#303943}
+:root[data-theme="dark"] .week-calendar .week-number{color:#a6d9f3}
+:root[data-theme="dark"] .week-calendar .outside-month{background:#252629;color:#858a90}
+:root[data-theme="dark"] .week-calendar .selected-week td{background:#17495b;color:#d4f4ff}
+:root[data-theme="dark"] .week-calendar .selected-week .week-number{color:#d4f4ff}
+:root[data-theme="dark"] .kelio-table .calculation-row>td{background:#171f23!important}
+:root[data-theme="dark"] .calculation-block{background:#222427;border-color:#169cc5}
+:root[data-theme="dark"] .calculation-block strong{color:#9cdef2}
+:root[data-theme="dark"] .calculation-block p{color:#c0c5ca}
+:root[data-theme="dark"] .update-banner{background:#17313a;border-color:#31525d;color:#c2edf8}
+:root[data-theme="dark"] .update-dismiss{color:#c2edf8}
+:root[data-theme="dark"] .privacy-note{color:#898f96}
+
+@media(max-width:540px){.topbar-actions{gap:6px}.theme-toggle{padding:7px 9px}}
