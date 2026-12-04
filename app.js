@@ -55,7 +55,7 @@ function selectWeek(monday){selectedWeekMonday=monday;$("fromDate").value=monday
 function syncSelectedWeek(){const range=selectedRange();selectedWeekMonday=range.from&&range.to&&mondayOf(range.from)===range.from&&sundayOf(range.from)===range.to?range.from:null;renderWeekCalendar()}
 function shiftCalendarMonth(amount){calendarDate=new Date(calendarDate.getFullYear(),calendarDate.getMonth()+amount,1);renderWeekCalendar()}
 function shiftCalendarYear(amount){calendarDate=new Date(calendarDate.getFullYear()+amount,calendarDate.getMonth(),1);renderWeekCalendar()}
-function dailyWorkMinutes(punches,active=false,nowMinutes=0){let total=0,periods=0;for(let i=0;i<punches.length;i+=2){const start=toMinutes(punches[i]),end=punches[i+1]?toMinutes(punches[i+1]):active?nowMinutes:null;if(start!==null&&end!==null&&end>=start){total+=Math.max(0,Math.round(end-start-6.5));periods++}}return periods?total:0}
+function dailyWorkMinutes(punches,active=false,nowMinutes=0){let total=0,periods=0;for(let i=0;i<punches.length;i+=2){let start=toMinutes(punches[i]);const lunchEnd=i===2?toMinutes(punches[1]):null;if(start!==null&&lunchEnd!==null)start=Math.max(start,lunchEnd+30);const end=punches[i+1]?toMinutes(punches[i+1]):active?nowMinutes:null;if(start!==null&&end!==null&&end>=start){total+=Math.max(0,Math.round(end-start-6.5));periods++}}return periods?total:0}
 function mondayOf(iso){const date=new Date(`${iso}T00:00:00Z`);date.setUTCDate(date.getUTCDate()-(date.getUTCDay()+6)%7);return date.toISOString().slice(0,10)}
 function standardMinutes(iso){const friday=new Date(`${iso}T00:00:00Z`).getUTCDay()===5;return Math.round(270-6.5)+Math.round((friday?150:210)-6.5)}
 function formatDuration(minutes,withSign=false){if(minutes===null)return "--:--";const rounded=Math.round(Math.abs(minutes)),sign=withSign?(minutes>0?"+":minutes<0?"−":""):"";return `${sign}${Math.floor(rounded/60)} h ${String(rounded%60).padStart(2,"0")}`}
@@ -83,10 +83,10 @@ async function render(){
     for(let offset=0;offset<5;offset++){
       const date=new Date(start);date.setUTCDate(start.getUTCDate()+offset);const iso=date.toISOString().slice(0,10);
       if((from&&iso<from)||(to&&iso>to)||iso>today)continue;
-      weekDays++;const record=records.get(iso),theoretical=standardMinutes(iso),nowMinutes=now.getHours()*60+now.getMinutes(),effective=record?dailyWorkMinutes(record.punches,iso===today,nowMinutes):theoretical;
-      if(record)recordedMinutes+=effective;else{estimatedMinutes+=effective;estimated++}
-      const credit=effective-theoretical;cumulativeCredit+=credit;weekMinutes+=effective;weekTarget+=theoretical;
-      detailRows.push({date:iso,punches:record?.punches||[],theoretical,effective,total:effective,credit,cumulative:cumulativeCredit,estimated:!record});
+      weekDays++;const record=records.get(iso),theoretical=standardMinutes(iso),nowMinutes=now.getHours()*60+now.getMinutes(),effective=record?dailyWorkMinutes(record.punches,iso===today,nowMinutes):0,total=record?effective:theoretical;
+      if(record)recordedMinutes+=effective;else{estimatedMinutes+=theoretical;estimated++}
+      const credit=total-theoretical;cumulativeCredit+=credit;weekMinutes+=total;weekTarget+=theoretical;
+      detailRows.push({date:iso,punches:record?.punches||[],theoretical,effective,total,credit,cumulative:cumulativeCredit,estimated:!record});
     }
     if(weekDays){balance+=weekMinutes-weekTarget;calculatedWeeks++}
   }
