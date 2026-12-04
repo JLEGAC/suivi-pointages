@@ -30,3 +30,12 @@
 .week-calendar .selected-week td{background:#c9effb;color:#075b85;font-weight:700}
 .week-calendar .selected-week .week-number{color:#075b85;font-weight:700}
 @media(max-width:760px){.filters{align-items:stretch;flex-direction:column}.date-range-controls{align-items:stretch}.date-range-controls label{flex:1;min-width:135px}.date-range-controls input{min-width:0;width:100%}.date-range-controls .button{width:100%}.week-picker{align-self:center;max-width:100%}}
+
+.calculation-toggle{display:block;margin-top:5px;padding:2px 0;border:0;background:transparent;color:var(--blue-dark);font:600 11px Arial,sans-serif;cursor:pointer}
+.calculation-toggle:hover{text-decoration:underline}
+.kelio-table .calculation-row[hidden]{display:none}
+.kelio-table .calculation-row>td{height:auto;padding:10px;background:#f3fafc!important;white-space:normal}
+.calculation-details{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:8px}
+.calculation-block{padding:10px 12px;border-left:3px solid #19a6d7;border-radius:5px;background:#fff;white-space:normal}
+.calculation-block strong{display:block;color:#175b72;font-size:12px;margin-bottom:5px}
+.calculation-block p{margin:0;color:#52626e;font-size:12px;line-height:1.45;white-space:normal}
