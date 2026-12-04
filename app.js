@@ -1,5 +1,6 @@
 const DB_NAME = "KelioTimesheetsPWA";
 const STORE = "days";
+const APP_VERSION = "2026.12.04.4";
 const ALLOWED_IMPORT_ORIGIN = "https://groupe-installux.kelio.io";
 const FLEX_LATEST_ARRIVAL = 9 * 60;
 const $ = id => document.getElementById(id);
@@ -9,6 +10,25 @@ let reloading = false;
 let calendarDate = new Date();
 let selectedWeekMonday = null;
 let expandedDays = new Set();
+const diagnosticEvents = [];
+try {
+  const savedEvents = JSON.parse(localStorage.getItem("suivi-pointages-diagnostic-log") || "[]");
+  if (Array.isArray(savedEvents)) diagnosticEvents.push(...savedEvents.slice(-200));
+} catch {}
+function logDiagnostic(event, details={}) {
+  diagnosticEvents.push({ at: new Date().toISOString(), event, details });
+  if (diagnosticEvents.length > 200) diagnosticEvents.shift();
+  try { localStorage.setItem("suivi-pointages-diagnostic-log", JSON.stringify(diagnosticEvents)); } catch {}
+}
+
+window.addEventListener("error", event => logDiagnostic("runtime-error", {
+  message: String(event.message || "Erreur JavaScript").slice(0, 500),
+  line: event.lineno || null,
+  column: event.colno || null
+}));
+window.addEventListener("unhandledrejection", event => logDiagnostic("unhandled-rejection", {
+  message: String(event.reason?.message || event.reason || "Promesse rejetée").slice(0, 500)
+}));
 if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("controllerchange", () => {
   if (!reloading) { reloading = true; location.reload(); }
 });
@@ -36,23 +56,98 @@ $("themeToggle").addEventListener("click", () => {
 async function registerServiceWorker() {
   if (!("serviceWorker" in navigator)) return;
   serviceWorkerRegistration = await navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" });
+  logDiagnostic("service-worker-registered", { scope: serviceWorkerRegistration.scope });
   const checkWaiting = () => showUpdateBanner();
   checkWaiting();
   serviceWorkerRegistration.addEventListener("updatefound", () => {
+    logDiagnostic("service-worker-update-found");
     const worker = serviceWorkerRegistration.installing;
     worker?.addEventListener("statechange", () => {
+      logDiagnostic("service-worker-state", { state: worker.state });
       if (worker.state === "installed") checkWaiting();
     });
   });
-  serviceWorkerRegistration.update().then(checkWaiting).catch(() => {});
+  serviceWorkerRegistration.update().then(() => {
+    logDiagnostic("update-check-complete", { waiting: Boolean(serviceWorkerRegistration.waiting) });
+    checkWaiting();
+  }).catch(error => logDiagnostic("update-check-error", { message: String(error.message || error).slice(0, 500) }));
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") serviceWorkerRegistration.update().then(checkWaiting).catch(() => {});
+    if (document.visibilityState === "visible") serviceWorkerRegistration.update().then(() => {
+      logDiagnostic("update-check-visible", { waiting: Boolean(serviceWorkerRegistration.waiting) });
+      checkWaiting();
+    }).catch(error => logDiagnostic("update-check-error", { message: String(error.message || error).slice(0, 500) }));
   });
-  setInterval(() => serviceWorkerRegistration.update().then(checkWaiting).catch(() => {}), 60 * 60 * 1000);
+}
+
+async function checkUpdatesManually() {
+  const button = $("checkUpdates");
+  button.disabled = true;
+  button.textContent = "Vérification…";
+  try {
+    if (!serviceWorkerRegistration && "serviceWorker" in navigator) {
+      serviceWorkerRegistration = await navigator.serviceWorker.getRegistration();
+    }
+    if (!serviceWorkerRegistration) {
+      setNotice("La vérification des mises à jour n’est pas disponible dans ce navigateur.", "error");
+      return;
+    }
+    await serviceWorkerRegistration.update();
+    logDiagnostic("manual-update-check", { waiting: Boolean(serviceWorkerRegistration.waiting), installing: Boolean(serviceWorkerRegistration.installing) });
+    if (serviceWorkerRegistration.waiting) {
+      showUpdateBanner();
+      setNotice("Une mise à jour est prête. Utilise le bandeau pour l’installer.");
+    } else if (serviceWorkerRegistration.installing) {
+      setNotice("Une mise à jour est en cours de téléchargement ; le bandeau apparaîtra lorsqu’elle sera prête.");
+    } else {
+      setNotice("La PWA est déjà à jour.");
+    }
+  } catch (error) {
+    logDiagnostic("manual-update-check-error", { message: String(error.message || error).slice(0, 500) });
+    setNotice("Impossible de vérifier les mises à jour : " + (error.message || error), "error");
+  } finally {
+    button.disabled = false;
+    button.textContent = "↻ MAJ";
+  }
 }
 
 $("applyUpdate").addEventListener("click", () => serviceWorkerRegistration?.waiting?.postMessage({ type: "SKIP_WAITING" }));
 $("dismissUpdate").addEventListener("click", () => { $("updateBanner").hidden = true; });
+$("checkUpdates").addEventListener("click", checkUpdatesManually);
+
+async function exportDiagnosticLog() {
+  let savedDayCount = null;
+  try { savedDayCount = (await allDays()).length; } catch {}
+  const registration = serviceWorkerRegistration || ("serviceWorker" in navigator ? await navigator.serviceWorker.getRegistration().catch(() => null) : null);
+  let cacheNames = [];
+  try { cacheNames = "caches" in window ? await caches.keys() : []; } catch {}
+  logDiagnostic("diagnostic-log-exported", { savedDayCount });
+  const workerInfo = worker => worker ? { scriptURL: worker.scriptURL, state: worker.state } : null;
+  const report = {
+    app: { name: "Suivi des pointages", version: APP_VERSION, exportedAt: new Date().toISOString() },
+    browser: { userAgent: navigator.userAgent, language: navigator.language, online: navigator.onLine, standalone: matchMedia("(display-mode: standalone)").matches },
+    interface: { theme: document.documentElement.dataset.theme || "light", period: selectedRange() },
+    serviceWorker: {
+      supported: "serviceWorker" in navigator,
+      controlled: Boolean(navigator.serviceWorker?.controller),
+      controller: workerInfo(navigator.serviceWorker?.controller),
+      registration: registration ? { scope: registration.scope, active: workerInfo(registration.active), waiting: workerInfo(registration.waiting), installing: workerInfo(registration.installing) } : null
+    },
+    cacheNames,
+    storage: { indexedDBAvailable: "indexedDB" in window, savedDayCount },
+    events: diagnosticEvents.slice()
+  };
+  const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+  const url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], { type: "application/json" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `SuiviPointages-journal-${stamp}.json`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+$("exportLogs").addEventListener("click", () => exportDiagnosticLog().catch(error => {
+  logDiagnostic("diagnostic-log-export-error", { message: String(error.message || error).slice(0, 500) });
+  setNotice("Impossible de créer le journal : " + (error.message || error), "error");
+}));
 
 function openDb(){return new Promise((resolve,reject)=>{const request=indexedDB.open(DB_NAME,1);request.onupgradeneeded=()=>request.result.createObjectStore(STORE,{keyPath:"date"});request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error)})}
 function allDays(){return new Promise((resolve,reject)=>{const request=db.transaction(STORE).objectStore(STORE).getAll();request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error)})}
@@ -122,7 +217,7 @@ async function render(){
   $("emptyState").hidden=detailRows.length>0;
 }
 function normalizeRows(lines){const result=[];for(const line of lines){const parts=String(line).trim().split(/\t+/),date=toIsoDate(parts.shift()||""),punches=parts.filter(x=>/^\d{1,2}:\d{2}$/.test(x));if(!date||isWeekend(date)||!punches.length)continue;result.push({date,punches})}return result}
-async function importLines(lines,source="Import"){const incoming=normalizeRows(lines),existing=new Map((await allDays()).map(x=>[x.date,x])),counts={added:0,updated:0,unchanged:0};for(const row of incoming){const old=existing.get(row.date);if(!old)counts.added++;else if(JSON.stringify(old.punches)!==JSON.stringify(row.punches))counts.updated++;else counts.unchanged++;existing.set(row.date,row)}await putDays(incoming);await render();setNotice(`${source} : ${counts.added} ajoutée(s), ${counts.updated} mise(s) à jour, ${counts.unchanged} déjà à jour.`,"success");return counts}
+async function importLines(lines,source="Import"){const incoming=normalizeRows(lines),existing=new Map((await allDays()).map(x=>[x.date,x])),counts={added:0,updated:0,unchanged:0};for(const row of incoming){const old=existing.get(row.date);if(!old)counts.added++;else if(JSON.stringify(old.punches)!==JSON.stringify(row.punches))counts.updated++;else counts.unchanged++;existing.set(row.date,row)}await putDays(incoming);await render();logDiagnostic("data-import",{source,...counts});setNotice(`${source} : ${counts.added} ajoutée(s), ${counts.updated} mise(s) à jour, ${counts.unchanged} déjà à jour.`,"success");return counts}
 window.addEventListener("message",async event=>{if(event.origin!==ALLOWED_IMPORT_ORIGIN||!event.data)return;if(event.data.type==="POINTAGES_PWA_HELLO"){event.source?.postMessage({type:"POINTAGES_PWA_READY"},event.origin);return}if(event.data.type==="POINTAGES_IMPORT_WEEK"&&Array.isArray(event.data.rows)){const result=await importLines(event.data.rows);event.source?.postMessage({type:"POINTAGES_IMPORT_RESULT",...result},event.origin)}});
 $("applyDates").addEventListener("click",render);
 $("applyDates").addEventListener("click",syncSelectedWeek);
@@ -133,5 +228,5 @@ $("nextYear").addEventListener("click",()=>shiftCalendarYear(1));
 $("backup").addEventListener("click",async()=>{const blob=new Blob([JSON.stringify({version:1,days:await allDays()},null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="SuiviPointages-backup.json";a.click();URL.revokeObjectURL(url)});
 $("restore").addEventListener("click",()=>$("jsonFile").click());
 $("jsonFile").addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;const data=JSON.parse(await file.text()),days=Array.isArray(data.days)?data.days.filter(x=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)&&Array.isArray(x.punches)&&x.punches.length):[];await clearAndPut(days);await render();setNotice(`${days.length} journée(s) restaurée(s).`,"success");e.target.value=""});
-async function start(){db=await openDb();const now=new Date(),today=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;$("fromDate").value=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-01`;$("toDate").value=today;selectedWeekMonday=mondayOf(today);calendarDate=new Date(now.getFullYear(),now.getMonth(),1);$("fromDate").value=selectedWeekMonday;$("toDate").value=sundayOf(selectedWeekMonday);renderWeekCalendar();await render();setInterval(()=>render().catch(()=>{}),60*1000);registerServiceWorker().catch(()=>{});setNotice("PWA prête. Utilise le favori d'importation pour ajouter une semaine.")}
+async function start(){logDiagnostic("app-start", { version: APP_VERSION });db=await openDb();const now=new Date(),today=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;$("fromDate").value=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-01`;$("toDate").value=today;selectedWeekMonday=mondayOf(today);calendarDate=new Date(now.getFullYear(),now.getMonth(),1);$("fromDate").value=selectedWeekMonday;$("toDate").value=sundayOf(selectedWeekMonday);renderWeekCalendar();await render();setInterval(()=>render().catch(()=>{}),60*1000);registerServiceWorker().catch(error=>logDiagnostic("service-worker-registration-error",{message:String(error.message||error).slice(0,500)}));setNotice("PWA prête. Utilise le favori d'importation pour ajouter une semaine.")}
 start().catch(error=>setNotice(`Erreur de stockage : ${error.message}`,"error"));

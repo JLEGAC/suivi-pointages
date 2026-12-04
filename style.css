@@ -84,3 +84,10 @@
 :root[data-theme="dark"] .privacy-note{color:#898f96}
 
 @media(max-width:540px){.topbar-actions{gap:6px}.theme-toggle{padding:7px 9px}}
+.data-heading{display:grid;grid-template-columns:minmax(0,1fr) 232px;align-items:start;gap:20px}
+.data-heading-copy{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.data-heading-copy>div{min-width:0}
+.data-heading-copy .text-button{flex:0 0 auto;white-space:nowrap;padding:0}
+.data-heading .week-picker{align-self:start;margin:0}
+@media(max-width:760px){.data-heading{display:grid;grid-template-columns:1fr;gap:14px}.data-heading-copy{flex-direction:column}.data-heading .week-picker{justify-self:center;width:232px}}
+:root[data-theme="dark"] .data-heading .text-button{color:#70d2f2}
