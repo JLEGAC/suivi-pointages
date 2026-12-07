@@ -81,9 +81,7 @@
       sent = true; clearInterval(timer);
       popup.postMessage({ type: "POINTAGES_IMPORT_WEEK", rows }, pwaOrigin);
     } else if (event.data?.type === "POINTAGES_IMPORT_RESULT") {
-      alert(event.data.error
-        ? "L’import a échoué. Consulte le journal de la PWA."
-        : `Import terminé. Badgeages : ${event.data.added} ajoutée(s), ${event.data.updated} mise(s) à jour, ${event.data.unchanged} inchangée(s). Références Kelio reçues : ${event.data.referencesAdded + event.data.referencesUpdated + event.data.referencesUnchanged}.`);
+      // Le résultat est affiché dans la bannière de statut de la PWA.
       window.removeEventListener("message", listener);
     }
   };

@@ -8,7 +8,7 @@ Utilise un seul favori : le bookmarklet `bookmarklet-url.txt`.
 
 - Depuis une page autre que Kelio, il ouvre l’accueil Kelio dans un nouvel onglet et laisse la page actuelle intacte. Dans ce nouvel onglet, ouvre la vue **Présence**, choisis la semaine puis clique à nouveau sur le même favori.
 - Depuis Kelio sans la grille de présence affichée, il indique qu’il faut ouvrir cette vue puis relancer le favori.
-- Depuis la grille de présence, il importe les badgeages et les références Kelio disponibles :
+- Depuis la grille de présence, il importe les badgeages et les références Kelio disponibles. Le résultat apparaît dans la bannière de statut de la PWA, sans boîte de dialogue à valider :
 
 - les badgeages et leur pictogramme d’origine (terminal, intranet, déclaration, modification manuelle, etc.) ;
 - lorsqu’ils sont présents dans la vue, les cumuls Théorique, Effectif, Total et Crédit/Débit journalier et total.

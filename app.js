@@ -340,7 +340,7 @@ async function importRows(inputRows) {
   await render();
   addLog("kelio-import", { ...counts, rowsReceived: incoming.length });
   const refCount = counts.referencesAdded + counts.referencesUpdated + counts.referencesUnchanged;
-  setNotice(`Import Kelio : ${counts.added} ajoutée(s), ${counts.updated} mise(s) à jour, ${counts.unchanged} inchangée(s). Références de comparaison reçues : ${refCount}.`, "success");
+  setNotice(`Import terminé. Badgeages : ${counts.added} ajoutée(s), ${counts.updated} mise(s) à jour, ${counts.unchanged} inchangée(s). Références Kelio reçues : ${refCount}.`, "success");
   return counts;
 }
 
