@@ -4,14 +4,18 @@ PWA installable et utilisable hors ligne. Les badgeages, leurs origines et les r
 
 ## Import Kelio
 
-Le favori `bookmarklet-url.txt` lit la semaine affichée dans Kelio, déduplique les tableaux imbriqués puis transmet à la PWA :
+Utilise un seul favori : le bookmarklet `bookmarklet-url.txt`.
+
+- Depuis une page autre que Kelio, il ouvre l’accueil Kelio dans un nouvel onglet et laisse la page actuelle intacte. Dans ce nouvel onglet, ouvre la vue **Présence**, choisis la semaine puis clique à nouveau sur le même favori.
+- Depuis Kelio sans la grille de présence affichée, il indique qu’il faut ouvrir cette vue puis relancer le favori.
+- Depuis la grille de présence, il importe les badgeages et les références Kelio disponibles :
 
 - les badgeages et leur pictogramme d’origine (terminal, intranet, déclaration, modification manuelle, etc.) ;
 - lorsqu’ils sont présents dans la vue, les cumuls Théorique, Effectif, Total et Crédit/Débit journalier et total.
 
-Le favori conserve une référence vers la fenêtre PWA qu’il ouvre. Kelio et GitHub Pages ont des stockages séparés ; le transfert entre les deux se fait par `window.postMessage`, limité à l’origine Kelio autorisée dans `app.js`. Aucun serveur ne reçoit les données. `bookmarklet-source.js` est la version lisible du favori.
+Le bookmarklet conserve une référence vers la fenêtre PWA qu’il ouvre. Kelio et GitHub Pages ont des stockages séparés ; le transfert entre les deux se fait par `window.postMessage`, limité à l’origine Kelio autorisée dans `app.js`. Aucun serveur ne reçoit les données. `bookmarklet-source.js` est la version lisible du favori.
 
-Pour installer le favori dans Chrome : crée un favori, colle le contenu complet de `bookmarklet-url.txt` dans son champ URL, et vérifie que l’adresse commence par `javascript:`. Ouvre la semaine Kelio à importer puis clique le favori. La PWA enregistre les badgeages pour ses propres calculs et les données Kelio dans un magasin IndexedDB séparé. Les journées Kelio sans badgeage peuvent conserver une référence de comparaison, mais elles ne deviennent pas des journées pointées dans le calcul PWA.
+Pour l’installer, crée un favori et colle le contenu complet de `bookmarklet-url.txt` dans son champ **URL** (pas dans la barre d’adresse). Vérifie que le champ enregistré commence bien par `javascript:`. Chrome peut retirer ce préfixe lorsqu’on colle le code dans la barre d’adresse ; crée ou modifie donc le favori dans le gestionnaire de favoris et retape `javascript:` au début si nécessaire. La PWA enregistre les badgeages pour ses propres calculs et les données Kelio dans un magasin IndexedDB séparé. Les journées Kelio sans badgeage peuvent conserver une référence de comparaison, mais elles ne deviennent pas des journées pointées dans le calcul PWA.
 
 ## Calcul PWA
 
